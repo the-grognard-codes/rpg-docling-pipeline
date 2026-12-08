@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "id": "rifts-ultimate.table.iq-skill-bonus",
+  "kind": "table",
+  "name": "I.Q. skill bonus",
+  "status": "draft",
+  "source": {
+    "book_id": "rifts-ultimate",
+    "book": "Rifts",
+    "edition": "Ultimate Edition",
+    "pdf": "Rifts - Ultimate Edition.pdf",
+    "pdf_pages": [282, 284],
+    "printed_pages": [279, 281],
+    "text_source": "ocr",
+    "ocr": {"file": "Rifts - Ultimate Edition.md", "line_start": 15915, "line_end": 15919}
+  },
+  "reference": {"file": "rules.md", "heading": "Intelligence Quotient — skill bonus"},
+  "data": {
+    "input": "iq_score",
+    "output": "all_skills_bonus",
+    "unit": "percentage_points",
+    "application": "one_time",
+    "values": {
+      "16": 2, "17": 3, "18": 4, "19": 5, "20": 6, "21": 7, "22": 8, "23": 9,
+      "24": 10, "25": 11, "26": 12, "27": 13, "28": 14, "29": 15, "30": 16
+    }
+  }
+}

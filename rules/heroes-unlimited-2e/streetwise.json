@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "id": "heroes-unlimited-2e.skill.streetwise",
+  "kind": "skill",
+  "name": "Streetwise",
+  "status": "draft",
+  "source": {
+    "book_id": "heroes-unlimited-2e",
+    "book": "Heroes Unlimited",
+    "edition": "Second Edition",
+    "pdf": "Heroes Unlimited - RPG - 2E.pdf",
+    "pdf_pages": [59, 60],
+    "printed_pages": [58, 59],
+    "text_source": "embedded_text"
+  },
+  "reference": {"file": "rules.md", "heading": "Streetwise — skill progression"},
+  "data": {
+    "category": "Rogue",
+    "check": {
+      "type": "percentile",
+      "base_percent": 20,
+      "per_level_percentage_points": 4,
+      "first_increase_at_level": 2
+    }
+  }
+}

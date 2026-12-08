@@ -1,9 +1,13 @@
 ﻿# Virtual Environment
 .venv/
+.venv-granite/
+.granite-cache/
 __pycache__/
 
 # Local Data Storage
 data/raw/
+data/comparisons/
+data/processed/granite-2b/
 
 # System / OS
 .DS_Store

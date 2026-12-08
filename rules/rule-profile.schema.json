@@ -1,0 +1,208 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Character creation rule profile",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "id", "kind", "name", "status", "source", "reference", "data"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "id": {"$ref": "#/$defs/id"},
+    "kind": {"enum": ["class", "skill", "attribute", "table"]},
+    "name": {"$ref": "#/$defs/text"},
+    "status": {"enum": ["draft", "reviewed"]},
+    "source": {"$ref": "#/$defs/source"},
+    "reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["file", "heading"],
+      "properties": {
+        "file": {"const": "rules.md"},
+        "heading": {"$ref": "#/$defs/text"}
+      }
+    },
+    "data": {"type": "object"}
+  },
+  "oneOf": [
+    {"properties": {"kind": {"const": "class"}, "data": {"$ref": "#/$defs/class"}}},
+    {"properties": {"kind": {"const": "skill"}, "data": {"$ref": "#/$defs/skill"}}},
+    {"properties": {"kind": {"const": "attribute"}, "data": {"$ref": "#/$defs/attribute"}}},
+    {"properties": {"kind": {"const": "table"}, "data": {"$ref": "#/$defs/table"}}}
+  ],
+  "$defs": {
+    "text": {"type": "string", "minLength": 1},
+    "id": {"type": "string", "pattern": "^[a-z0-9-]+\\.(class|skill|attribute|table)\\.[a-z0-9-]+$"},
+    "pages": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {"type": "integer", "minimum": 1}
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["book_id", "book", "edition", "pdf", "pdf_pages", "text_source"],
+      "properties": {
+        "book_id": {"type": "string", "pattern": "^[a-z0-9-]+$"},
+        "book": {"$ref": "#/$defs/text"},
+        "edition": {"$ref": "#/$defs/text"},
+        "pdf": {"type": "string", "pattern": "^[^/\\\\]+\\.[Pp][Dd][Ff]$"},
+        "pdf_pages": {"$ref": "#/$defs/pages"},
+        "printed_pages": {"$ref": "#/$defs/pages"},
+        "text_source": {"enum": ["embedded_text", "ocr"]},
+        "ocr": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["file", "line_start", "line_end"],
+          "properties": {
+            "file": {"type": "string", "pattern": "^[^/\\\\]+\\.md$"},
+            "line_start": {"type": "integer", "minimum": 1},
+            "line_end": {"type": "integer", "minimum": 1}
+          }
+        }
+      },
+      "if": {"properties": {"text_source": {"const": "ocr"}}},
+      "then": {"required": ["ocr"]}
+    },
+    "dice": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["count", "sides"],
+      "properties": {
+        "count": {"type": "integer", "minimum": 1},
+        "sides": {"type": "integer", "minimum": 2}
+      }
+    },
+    "class": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["class_type"],
+      "properties": {
+        "class_type": {"enum": ["occ", "rcc", "power_category"]},
+        "prerequisites": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "minimum_attributes": {
+              "type": "object",
+              "propertyNames": {"pattern": "^[a-z][a-z0-9-]*$"},
+              "additionalProperties": {"type": "integer", "minimum": 1}
+            },
+            "allowed_ancestries": {"$ref": "#/$defs/names"},
+            "allowed_alignments": {"$ref": "#/$defs/names"}
+          }
+        },
+        "granted_skills": {"type": "array", "items": {"$ref": "#/$defs/skill_grant"}},
+        "skill_choices": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["select", "options"],
+            "properties": {
+              "select": {"type": "integer", "minimum": 1},
+              "options": {"type": "array", "minItems": 2, "items": {"$ref": "#/$defs/skill_grant"}}
+            }
+          }
+        },
+        "new_skill_proficiency_level": {"type": "integer", "minimum": 1},
+        "skill_slots": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "related": {"$ref": "#/$defs/slots_by_level"},
+            "secondary": {"$ref": "#/$defs/slots_by_level"}
+          }
+        }
+      }
+    },
+    "names": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/text"}
+    },
+    "skill_grant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name"],
+      "properties": {
+        "name": {"$ref": "#/$defs/text"},
+        "skill_ref": {"type": "string", "pattern": "^[a-z0-9-]+\\.skill\\.[a-z0-9-]+$"},
+        "bonus_percentage_points": {"type": "integer"}
+      }
+    },
+    "slots_by_level": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {"pattern": "^[1-9][0-9]*$"},
+      "additionalProperties": {"type": "integer", "minimum": 1}
+    },
+    "skill": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["check"],
+      "properties": {
+        "category": {"$ref": "#/$defs/text"},
+        "check": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type"],
+          "properties": {
+            "type": {"enum": ["percentile", "none"]},
+            "base_percent": {"type": "integer", "minimum": 0, "maximum": 100},
+            "per_level_percentage_points": {"type": "integer", "minimum": 0},
+            "first_increase_at_level": {"type": "integer", "minimum": 2}
+          },
+          "if": {"properties": {"type": {"const": "percentile"}}},
+          "then": {"required": ["base_percent", "per_level_percentage_points", "first_increase_at_level"]},
+          "else": {"maxProperties": 1}
+        }
+      }
+    },
+    "attribute": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["abbreviation"],
+      "properties": {
+        "abbreviation": {"$ref": "#/$defs/text"},
+        "generation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["applies_to", "base_roll"],
+          "properties": {
+            "applies_to": {"$ref": "#/$defs/text"},
+            "base_roll": {"$ref": "#/$defs/dice"},
+            "bonus_roll": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["initial_totals", "sides", "repeat_on", "max_dice"],
+              "properties": {
+                "initial_totals": {"$ref": "#/$defs/pages"},
+                "sides": {"type": "integer", "minimum": 2},
+                "repeat_on": {"type": "integer", "minimum": 1},
+                "max_dice": {"type": "integer", "minimum": 1}
+              }
+            }
+          }
+        },
+        "table_ref": {"type": "string", "pattern": "^[a-z0-9-]+\\.table\\.[a-z0-9-]+$"}
+      }
+    },
+    "table": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["input", "output", "unit", "values"],
+      "properties": {
+        "input": {"$ref": "#/$defs/text"},
+        "output": {"$ref": "#/$defs/text"},
+        "unit": {"enum": ["points", "percent", "percentage_points", "experience_points"]},
+        "application": {"enum": ["one_time"]},
+        "values": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {"pattern": "^(0|[1-9][0-9]*)$"},
+          "additionalProperties": {"type": "integer"}
+        }
+      }
+    }
+  }
+}

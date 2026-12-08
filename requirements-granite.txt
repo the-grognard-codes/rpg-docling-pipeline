@@ -1,0 +1,8 @@
+# Separate environment for the Granite Docling V2 comparison on Windows CUDA.
+--extra-index-url https://download.pytorch.org/whl/cu130
+
+docling-slim[convert-core,format-pdf,models-local,models-vlm-inline]==2.156.0
+transformers==5.26.0
+torch==2.14.0+cu130
+torchvision==0.29.0+cu130
+markdown-it-py==4.3.0

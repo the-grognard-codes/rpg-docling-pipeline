@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "id": "rifts-ultimate.attribute.iq",
+  "kind": "attribute",
+  "name": "Intelligence Quotient",
+  "status": "draft",
+  "source": {
+    "book_id": "rifts-ultimate",
+    "book": "Rifts",
+    "edition": "Ultimate Edition",
+    "pdf": "Rifts - Ultimate Edition.pdf",
+    "pdf_pages": [282],
+    "printed_pages": [279],
+    "text_source": "ocr",
+    "ocr": {"file": "Rifts - Ultimate Edition.md", "line_start": 15893, "line_end": 15905}
+  },
+  "reference": {"file": "rules.md", "heading": "Intelligence Quotient — standard human generation"},
+  "data": {
+    "abbreviation": "I.Q.",
+    "generation": {
+      "applies_to": "standard human generation",
+      "base_roll": {"count": 3, "sides": 6},
+      "bonus_roll": {"initial_totals": [16, 17, 18], "sides": 6, "repeat_on": 6, "max_dice": 2}
+    },
+    "table_ref": "rifts-ultimate.table.iq-skill-bonus"
+  }
+}
